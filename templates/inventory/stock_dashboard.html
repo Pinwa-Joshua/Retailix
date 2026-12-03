@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Stock management{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">INVENTORY HEALTH</p><h1>Stock management</h1><p class="page-subtitle">Monitor quantities and keep an auditable record of restocking.</p></div>
+    <a class="button button-secondary" href="{% url 'stock_history' %}">Stock history</a>
+</section>
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Product</th><th>Category</th><th>Available</th><th>Reorder at</th><th>Status</th>{% if perms.inventory.add_stockentry %}<th>Action</th>{% endif %}</tr></thead>
+            <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td><a class="table-primary-link" href="{% url 'product_detail' product.pk %}">{{ product.name }}</a></td>
+                        <td>{{ product.category.name }}</td>
+                        <td>{{ product.quantity }} {{ product.get_unit_display }}</td>
+                        <td>{{ product.low_stock_threshold }} {{ product.get_unit_display }}</td>
+                        <td>{% if product.is_out_of_stock %}<span class="badge badge-danger">Out of stock</span>{% elif product.is_low_stock %}<span class="badge badge-warning">Low stock</span>{% else %}<span class="badge badge-success">In stock</span>{% endif %}</td>
+                        {% if perms.inventory.add_stockentry %}<td><a class="text-link" href="{% url 'stock_entry_create' product.pk %}">Add stock</a></td>{% endif %}
+                    </tr>
+                {% empty %}<tr><td class="empty-cell" colspan="6">There are no products to track yet.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

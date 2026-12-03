@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Team{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">ACCESS MANAGEMENT</p><h1>Team members</h1><p class="page-subtitle">Create employee accounts and control their sign-in access.</p></div>
+    <a class="button button-primary" href="{% url 'employee_create' %}">Add employee</a>
+</section>
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Employee</th><th>Email</th><th>Account status</th><th>Joined</th><th>Access</th></tr></thead>
+            <tbody>
+                {% for employee in employees %}
+                    <tr>
+                        <td><strong>{{ employee.get_full_name|default:employee.username }}</strong><br><span class="muted">@{{ employee.username }}</span></td>
+                        <td>{{ employee.email|default:"Not provided" }}</td>
+                        <td>{% if employee.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-danger">Inactive</span>{% endif %}</td>
+                        <td>{{ employee.date_joined|date:"M j, Y" }}</td>
+                        <td>
+                            <form method="post" action="{% url 'employee_toggle_active' employee.pk %}">
+                                {% csrf_token %}
+                                <button class="button button-small {% if employee.is_active %}button-danger-outline{% else %}button-secondary{% endif %}" type="submit">
+                                    {% if employee.is_active %}Deactivate{% else %}Activate{% endif %}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}<tr><td class="empty-cell" colspan="5">No employee accounts yet. Add an employee to grant access to the system.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

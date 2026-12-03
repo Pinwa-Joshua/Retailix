@@ -1,0 +1,68 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>{% block title %}Retailix{% endblock %} | Retailix</title>
+    <script>
+        try {
+            document.documentElement.dataset.theme = localStorage.getItem("grocery-theme") || "dark";
+        } catch (error) {
+            document.documentElement.dataset.theme = "dark";
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{% url 'dashboard' %}">
+            <span class="brand-mark" aria-hidden="true">R</span>
+            <span>Retailix</span>
+        </a>
+        {% if user.is_authenticated %}
+            <nav class="main-nav" aria-label="Main navigation">
+                <a href="{% url 'dashboard' %}">Overview</a>
+                {% if perms.inventory.view_product %}<a href="{% url 'product_list' %}">Products</a>{% endif %}
+                {% if perms.inventory.view_category %}<a href="{% url 'category_list' %}">Categories</a>{% endif %}
+                {% if perms.inventory.view_stockentry %}<a href="{% url 'stock_dashboard' %}">Stock</a>{% endif %}
+                {% if perms.sales.view_sale %}<a href="{% url 'sale_list' %}">Sales</a>{% endif %}
+                {% if is_owner %}<a href="{% url 'employee_list' %}">Team</a>{% endif %}
+            </nav>
+            <div class="topbar-actions">
+                <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+                    <span class="theme-icon" aria-hidden="true">◐</span>
+                </button>
+                <a class="user-chip" href="{% url 'profile' %}">
+                    <span class="avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
+                    <span class="user-chip-name">{{ user.get_full_name|default:user.username }}</span>
+                </a>
+                <form method="post" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button class="button button-quiet button-small" type="submit">Sign out</button>
+                </form>
+            </div>
+        {% else %}
+            <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+                <span class="theme-icon" aria-hidden="true">◐</span>
+            </button>
+        {% endif %}
+    </header>
+    <main class="page-shell">
+        {% if messages %}
+            <div class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <div class="message message-{{ message.tags|default:'info' }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">Retailix <span>Inventory and sales, clearly in hand.</span></footer>
+</body>
+</html>

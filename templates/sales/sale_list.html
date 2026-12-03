@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Sales history{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">TRANSACTIONS</p><h1>Sales history</h1><p class="page-subtitle">Review recorded transactions and their historical totals.</p></div>
+    {% if perms.sales.add_sale %}<a class="button button-primary" href="{% url 'sale_create' %}">Record a sale</a>{% endif %}
+</section>
+<section class="panel">
+    <form class="filter-bar sales-filters" method="get">
+        {% for field in filters %}
+            <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>
+        {% endfor %}
+        <button class="button button-secondary" type="submit">Filter sales</button>
+        {% if request.GET %}<a class="button button-quiet" href="{% url 'sale_list' %}">Clear</a>{% endif %}
+    </form>
+    {% if filters.errors %}<div class="message message-error">Enter valid dates to filter sales.</div>{% endif %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Sale</th><th>Date</th><th>Items</th><th>Total</th><th></th></tr></thead>
+            <tbody>
+                {% for sale in sales %}
+                    <tr>
+                        <td class="table-primary-link">#{{ sale.pk }}</td>
+                        <td>{{ sale.date|date:"M j, Y - g:i A" }}</td>
+                        <td>{{ sale.items.count }}</td>
+                        <td>NGN {{ sale.total_amount|default:0|floatformat:2 }}</td>
+                        <td><a class="text-link" href="{% url 'sale_detail' sale.pk %}">Details</a></td>
+                    </tr>
+                {% empty %}<tr><td class="empty-cell" colspan="5">No sales match these filters.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if sales.has_other_pages %}
+        <nav class="pagination" aria-label="Sales pages">
+            {% if sales.has_previous %}<a href="?q={{ request.GET.q|urlencode }}&start={{ request.GET.start|urlencode }}&end={{ request.GET.end|urlencode }}&page={{ sales.previous_page_number }}">Previous</a>{% endif %}
+            <span>Page {{ sales.number }} of {{ sales.paginator.num_pages }}</span>
+            {% if sales.has_next %}<a href="?q={{ request.GET.q|urlencode }}&start={{ request.GET.start|urlencode }}&end={{ request.GET.end|urlencode }}&page={{ sales.next_page_number }}">Next</a>{% endif %}
+        </nav>
+    {% endif %}
+</section>
+{% endblock %}

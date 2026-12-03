@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="narrow-layout">
+    <div class="panel">
+        <p class="eyebrow">PLEASE CONFIRM</p>
+        <h1>{{ title }}</h1>
+        <p class="page-subtitle">Are you sure you want to delete <strong>{{ object }}</strong>? This action cannot be undone.</p>
+        <form method="post" class="form-actions">
+            {% csrf_token %}
+            <button class="button button-danger" type="submit">Confirm delete</button>
+            <a class="button button-quiet" href="{% url 'dashboard' %}">Cancel</a>
+        </form>
+    </div>
+</section>
+{% endblock %}

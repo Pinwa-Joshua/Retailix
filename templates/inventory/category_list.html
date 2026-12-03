@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">CATALOGUE ORGANISATION</p><h1>Categories</h1><p class="page-subtitle">Group products so they're easier to find and manage.</p></div>
+    {% if perms.inventory.add_category %}<a class="button button-primary" href="{% url 'category_create' %}">Add category</a>{% endif %}
+</section>
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Category</th><th>Description</th><th>Products</th>{% if perms.inventory.change_category or perms.inventory.delete_category %}<th>Actions</th>{% endif %}</tr></thead>
+            <tbody>
+                {% for category in categories %}
+                    <tr>
+                        <td class="table-primary-link">{{ category.name }}</td>
+                        <td>{{ category.description|default:"No description" }}</td>
+                        <td>{{ category.product_count }}</td>
+                        {% if perms.inventory.change_category or perms.inventory.delete_category %}
+                            <td class="table-actions">
+                                {% if perms.inventory.change_category %}<a class="text-link" href="{% url 'category_edit' category.pk %}">Edit</a>{% endif %}
+                                {% if perms.inventory.delete_category %}<a class="text-link danger-link" href="{% url 'category_delete' category.pk %}">Delete</a>{% endif %}
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% empty %}<tr><td colspan="4" class="empty-cell">No categories have been created yet.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

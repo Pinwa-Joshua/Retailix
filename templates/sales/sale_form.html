@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Record sale{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">CHECKOUT</p><h1>Record a sale</h1><p class="page-subtitle">Add one or more products. Stock quantities are not changed when a sale is saved.</p></div>
+    <a class="button button-quiet" href="{% url 'sale_list' %}">Sales history</a>
+</section>
+<section class="panel form-panel sale-panel">
+    <form method="post" id="sale-form">
+        {% csrf_token %}
+        {{ formset.management_form }}
+        {{ formset.non_form_errors }}
+        {% if formset.errors %}<div class="message message-error">Please correct the sale item fields below.</div>{% endif %}
+        <div class="sale-lines-heading"><span>Product</span><span>Quantity</span><span>Line total</span><span></span></div>
+        <div id="sale-lines">
+            {% for form in formset %}
+                <div class="sale-line">
+                    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+                    <div class="field">{{ form.product }}{{ form.product.errors }}</div>
+                    <div class="field">{{ form.quantity }}{{ form.quantity.errors }}</div>
+                    <strong class="line-total">NGN 0.00</strong>
+                    <button class="icon-button remove-sale-line" type="button" aria-label="Remove item" title="Remove item">×</button>
+                    {{ form.non_field_errors }}
+                </div>
+            {% endfor %}
+        </div>
+        <template id="sale-line-template">
+            <div class="sale-line">
+                {% for hidden in formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+                <div class="field">{{ formset.empty_form.product }}</div>
+                <div class="field">{{ formset.empty_form.quantity }}</div>
+                <strong class="line-total">NGN 0.00</strong>
+                <button class="icon-button remove-sale-line" type="button" aria-label="Remove item" title="Remove item">×</button>
+            </div>
+        </template>
+        {% if product_prices %}{{ product_prices|json_script:"product-prices" }}{% endif %}
+        <div class="sale-controls">
+            <button class="button button-secondary" id="add-sale-line" type="button">Add another product</button>
+            <div class="sale-total">Sale total <strong id="sale-total-preview">NGN 0.00</strong></div>
+        </div>
+        <p class="help-text">Prices are taken from each product when this sale is saved. Recording a sale never deducts inventory.</p>
+        <div class="form-actions">
+            <button class="button button-primary" type="submit">Save sale</button>
+            <a class="button button-quiet" href="{% url 'sale_list' %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
